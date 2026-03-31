@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cd:*)",
+      "Bash(grep:*)",
+      "Bash(node:*)",
+      "Bash(ls:*)",
+      "Bash(npm install:*)",
+      "Bash(cat:*)",
+      "Bash(\"C:\\\\Projects\\\\swift-apply\\\\sidebar\\\\sidebar.css\")"
+    ]
+  }
+}

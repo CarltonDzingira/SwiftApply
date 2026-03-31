@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftApply Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; font-size: 13px; min-height: 100vh; }
+
+    /* ── Header ── */
+    .dash-header { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+    .dash-title { font-size: 18px; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 8px; }
+    .dash-title-logo { color: #6366f1; font-size: 20px; }
+    .dash-version { font-size: 11px; color: #94a3b8; font-weight: 400; margin-left: 6px; }
+
+    /* ── Layout ── */
+    .dash-body { max-width: 1100px; margin: 0 auto; padding: 20px 24px; }
+
+    /* ── Stats row ── */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; }
+    .stat-label { font-size: 11px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: #6366f1; line-height: 1; }
+    .stat-sub { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+
+    /* ── Filters ── */
+    .filters-row { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; margin-bottom: 20px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .filters-row input, .filters-row select { border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px 10px; font-size: 12px; color: #1e293b; background: #f8fafc; outline: none; }
+    .filters-row input { width: 200px; }
+    .filters-row input:focus, .filters-row select:focus { border-color: #6366f1; }
+    .filter-label { font-size: 11px; font-weight: 600; color: #64748b; }
+
+    /* ── Two-column layout ── */
+    .dash-grid { display: grid; grid-template-columns: 320px 1fr; gap: 20px; margin-bottom: 20px; }
+
+    /* ── Cards ── */
+    .dash-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; }
+    .dash-card-title { font-size: 12px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+
+    /* ── Score distribution ── */
+    .score-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .score-row-label { font-size: 11px; color: #475569; width: 80px; flex-shrink: 0; }
+    .score-bar-track { flex: 1; background: #f1f5f9; border-radius: 4px; height: 10px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+    .score-row-count { font-size: 11px; color: #94a3b8; width: 28px; text-align: right; flex-shrink: 0; }
+
+    /* ── Top companies ── */
+    .company-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9; }
+    .company-row:last-child { border-bottom: none; }
+    .company-name { font-size: 12px; color: #1e293b; font-weight: 500; }
+    .company-count { font-size: 11px; background: #eef2ff; color: #6366f1; border-radius: 10px; padding: 1px 7px; font-weight: 600; }
+
+    /* ── Activity table ── */
+    .activity-table { width: 100%; border-collapse: collapse; }
+    .activity-table th { font-size: 10px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; padding: 6px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    .activity-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    .activity-table tr:last-child td { border-bottom: none; }
+    .activity-table tr:hover td { background: #fafbfc; }
+    .job-link { color: #1e293b; text-decoration: none; font-weight: 500; font-size: 12px; }
+    .job-link:hover { color: #6366f1; text-decoration: underline; }
+    .score-badge { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 4px; padding: 2px 6px; }
+    .status-select { border: 1px solid #e2e8f0; border-radius: 4px; padding: 3px 6px; font-size: 11px; color: #475569; background: #f8fafc; cursor: pointer; }
+    .date-cell { font-size: 11px; color: #94a3b8; white-space: nowrap; }
+
+    /* ── Empty state ── */
+    .empty-state { text-align: center; padding: 40px; color: #94a3b8; font-size: 13px; }
+
+    /* ── Scrollable activity ── */
+    .activity-scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <div class="dash-header">
+    <div class="dash-title">
+      <span class="dash-title-logo">⚡</span>
+      SwiftApply Dashboard
+      <span class="dash-version">v2.5.0</span>
+    </div>
+    <div style="font-size:11px;color:#94a3b8" id="dash-last-updated"></div>
+  </div>
+
+  <div class="dash-body">
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Tracked</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-sub">all time</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Applied</div>
+        <div class="stat-value" id="stat-applied" style="color:#16a34a">0</div>
+        <div class="stat-sub">submitted</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Interviews</div>
+        <div class="stat-value" id="stat-interviews" style="color:#d97706">0</div>
+        <div class="stat-sub">active</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">This Week</div>
+        <div class="stat-value" id="stat-week" style="color:#6366f1">0</div>
+        <div class="stat-sub">last 7 days</div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-row">
+      <span class="filter-label">Filter:</span>
+      <input type="text" id="filter-search" placeholder="Search job title or company..." />
+      <select id="filter-status">
+        <option value="">All statuses</option>
+        <option value="viewed">Viewed</option>
+        <option value="applied">Applied</option>
+        <option value="interview">Interview</option>
+        <option value="rejected">Rejected</option>
+        <option value="offer">Offer</option>
+      </select>
+      <select id="filter-score">
+        <option value="">All scores</option>
+        <option value="perfect">Perfect (90-100)</option>
+        <option value="strong">Strong (75-89)</option>
+        <option value="decent">Decent (60-74)</option>
+        <option value="weak">Weak (40-59)</option>
+        <option value="poor">Poor (below 40)</option>
+        <option value="fail">Auto Fail</option>
+      </select>
+      <button id="filter-clear" style="border:1px solid #e2e8f0;border-radius:6px;padding:6px 10px;font-size:11px;color:#64748b;background:#f8fafc;cursor:pointer">Clear</button>
+    </div>
+
+    <!-- Score chart + Top companies -->
+    <div class="dash-grid">
+      <div>
+        <div class="dash-card" style="margin-bottom:14px">
+          <div class="dash-card-title">Score Distribution</div>
+          <div id="score-chart"></div>
+        </div>
+        <div class="dash-card">
+          <div class="dash-card-title">Top Companies</div>
+          <div id="top-companies"></div>
+        </div>
+      </div>
+
+      <!-- Recent activity -->
+      <div class="dash-card">
+        <div class="dash-card-title">Job Activity</div>
+        <div class="activity-scroll">
+          <table class="activity-table">
+            <thead>
+              <tr>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="activity-body"></tbody>
+          </table>
+          <div id="activity-empty" class="empty-state" style="display:none">No jobs tracked yet. Open SwiftApply on a job posting to start tracking.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
